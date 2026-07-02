@@ -1,71 +1,46 @@
 "use client";
+
 import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useSelector } from "react-redux";
 import { IoCartOutline } from "react-icons/io5";
+import { motion, AnimatePresence } from "framer-motion";
 
-function Page() {
+interface CartIconProps {
+  isScrolled?: boolean;
+}
+
+function Page({ isScrolled = false }: CartIconProps) {
   const [isClient, setIsClient] = useState(false);
-  const [scrollPosition, setscrollPosition] = useState(0);
-  const [isVisible, setisVisible] = useState(true);
-
-  useEffect(() => {
-    const handelScroll = () => {
-      const currentScrollState = window.scrollY;
-      if (currentScrollState > scrollPosition && currentScrollState > 50) {
-        setisVisible(false);
-      } else {
-        setisVisible(true);
-      }
-      setscrollPosition(currentScrollState);
-    };
-    window.addEventListener("scroll", handelScroll);
-    return () => {
-      window.removeEventListener("scroll", handelScroll);
-    };
-  }, [scrollPosition]);
+  const cartItems = useSelector((state: any) => state.cart.products);
 
   useEffect(() => {
     setIsClient(true);
   }, []);
 
-  const cartItems = useSelector((state: any) => state.cart.products);
-
   const totalItems = useMemo(() => {
     if (!isClient) return 0;
-
-    return cartItems.reduce((total: number, item: any) => {
-      return total + item.count;
-    }, 0);
-  }, [cartItems, isClient]);
-
-  const totalPrice = useMemo(() => {
-    if (!isClient) return 0;
-
-    return cartItems.reduce((total: number, item: any) => {
-      return total + item.totalPrice;
-    }, 0);
+    return cartItems.reduce((total: number, item: any) => total + item.count, 0);
   }, [cartItems, isClient]);
 
   return (
-    <div>
-      <Link href="/cart">
-        <div className="relative">
+    <Link href="/cart" aria-label={`السلة - ${totalItems} منتج`}>
+      <div className="relative w-10 h-10 flex items-center justify-center rounded-xl text-(--bg-color) hover:bg-orange-50 transition-colors">
+        <IoCartOutline size={24} />
+        <AnimatePresence>
           {isClient && totalItems > 0 && (
-            <div className="absolute bottom-6 right-0  text-(--text-color) text-[12px]  font-bold w-4 h-4 rounded-full text-center">
+            <motion.span
+              initial={{ scale: 0 }}
+              animate={{ scale: 1 }}
+              exit={{ scale: 0 }}
+              className="absolute -top-1 -left-1 min-w-5 h-5 px-1 bg-(--bg-color) text-white text-[10px] font-bold rounded-full flex items-center justify-center"
+            >
               {totalItems}
-            </div>
+            </motion.span>
           )}
-          <button
-            className={` text-2xl ${
-              scrollPosition > 50 ? "text-(--main-color)" : "text-(--bg-color)"
-            } bg-transparent  rounded cursor-pointer`}
-          >
-            <IoCartOutline />
-          </button>
-        </div>
-      </Link>
-    </div>
+        </AnimatePresence>
+      </div>
+    </Link>
   );
 }
 

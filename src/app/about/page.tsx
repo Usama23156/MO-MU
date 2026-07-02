@@ -1,120 +1,80 @@
 import React from 'react'
+import Link from 'next/link'
+import { IoCarOutline, IoShieldCheckmarkOutline, IoHeartOutline } from 'react-icons/io5'
 
- const page = () => {
+const page = () => {
   return (
-    <div>
-        <div  className="About-Us pt-16 pb-10 top-22.25">
-        <div className="Main top-[257.5px] gap-13.75">
-          <div className="Header">
-            <div className="bg-neutral-900">
-              <img
-                loading="lazy"
-                alt=""
-                className=" w-full h-96 bg-center bg-cover opacity-50"
-                style={{ backgroundImage: `url(/about.jpeg)`}}
-              />
-            </div>
+    <div className="pt-20 md:pt-24">
+      <div className="relative h-64 md:h-80 lg:h-96 overflow-hidden">
+        <img
+          loading="lazy"
+          src="/about.jpeg"
+          alt="عن M&M سوبر ماركت"
+          className="w-full h-full object-cover"
+        />
+        <div className="absolute inset-0 bg-linear-to-t from-black/70 via-black/30 to-transparent" />
+        <div className="absolute inset-0 flex items-end">
+          <div className="container-premium pb-8 md:pb-12">
+            <h1 className="text-3xl md:text-4xl lg:text-5xl font-extrabold text-white">
+              من نحن
+            </h1>
+            <p className="text-white/80 mt-2 text-sm md:text-base max-w-lg">
+              رحلتنا في تقديم أفضل تجربة تسوق أونلاين
+            </p>
           </div>
-          <div className="body md:pr-36.25 md:pl-36.25 pl-8 pr-8 flex flex-col relative pt-10 ">
-            <div className=" left-3.75">
-              <p className="font-normal text-[14px] leading-6 tracking-[0%] align-middle text-[#202435]">
-                In nec purus eget neque accumsan finibus. Duis condimentum elit
-                ut libero commodo iaculis. Donec augue diam, tristique et
-                ultricies nec, consectetur quis enim. Nullam id rutrum ex.
-                Aliquam a lectus id lacus rhoncus dapibus non ac justo. Vivamus
-                lacinia vestibulum metus in dapibus. Vestibulum sit amet
-                sollicitudin enim. Ut id interdum turpis. Curabitur porta auctor
-                quam, pretium facilisis nisl. Pellentesque efficitur elit ante,
-                vel vulputate tortor blandit nec.
-              </p>
-            </div>
-            <div className=" lg:pr-96 pt-10 pl-10">
-              <p className=" text-[32px] leading-[38.4px] tracking-[0%] align-middle text-[#202435] font-bold ">
-                Quisque erat urna, congue et libero ineleifend euismod velit.
-              </p>
-            </div>
-            <div className="  pt-10 md:pl-10">
-              <p className="font-normal text-[14px] leading-6 tracking-[0%] align-middle text-[#202435]">
-                In nec purus eget neque accumsan finibus. Duis condimentum elit
-                ut libero commodo iaculis. Donec augue diam, tristique et
-                ultricies nec, consectetur quis enim. Nullam id rutrum ex.
-                Aliquam a lectus id lacus rhoncus dapibus non ac justo. Vivamus
-                lacinia vestibulum metus in dapibus. Vestibulum sit amet
-                sollicitudin enim. Ut id interdum turpis. Curabitur porta auctor
-                quam, pretium facilisis nisl. Pellentesque efficitur elit ante,
-                vel vulputate tortor blandit nec.
-              </p>
-            </div>
-          </div>
-          <div className=" pt-10">
-            <img
-              loading="lazy"
-              style={{ backgroundImage: `url(/about.jpeg)` }}
-              alt=""
-              className="w-full h-96 bg-center bg-cover bg-fixed"
-            />
-          </div>
-          <div className="body md:pr-36.25 md:pl-36.25 pl-8 pr-8 flex flex-col relative ">
-            <div className=" max-w-full  pt-15 pr-3.75 pb-10  pl-3.75 lg:pl-10">
-              <div className=" pl-10">
-                <p className="font-normal text-[16px] leading-6 tracking-[-0.1px] align-middle text-[#202435]">
-                  Rachel Leonard - Bacola CEO
-                </p>
+        </div>
+      </div>
+
+      <div className="container-premium py-12 md:py-16">
+        <div className="max-w-3xl mx-auto">
+          <p className="text-(--text-muted) leading-relaxed text-sm md:text-base mb-8">
+            في M&M سوبر ماركت، نؤمن بأن التسوق يجب أن يكون تجربة سهلة وممتعة. نقدم لكم تشكيلة واسعة من المنتجات الطازجة والجودة العالية بأسعار منافسة، مع خدمة توصيل سريعة لجميع المناطق.
+          </p>
+
+          <blockquote className="border-r-4 border-(--bg-color) pr-6 my-10">
+            <p className="text-xl md:text-2xl font-bold text-(--text-color) leading-relaxed">
+              نسعى دائماً لتوفير أفضل المنتجات بأعلى معايير الجودة لعملائنا الكرام.
+            </p>
+          </blockquote>
+
+          <p className="text-(--text-muted) leading-relaxed text-sm md:text-base mb-12">
+            منذ تأسيسنا، كان هدفنا الأساسي هو رضا العملاء. نعمل مع أفضل الموردين لضمان وصول منتجات طازجة إلى منزلكم، مع فريق دعم متاح على مدار الساعة لخدمتكم.
+          </p>
+        </div>
+
+        <div className="grid sm:grid-cols-3 gap-6 md:gap-8 mb-16">
+          {[
+            { icon: IoCarOutline, title: "توصيل سريع", desc: "خلال 24 ساعة لجميع المناطق" },
+            { icon: IoShieldCheckmarkOutline, title: "جودة مضمونة", desc: "منتجات طازجة بأعلى المعايير" },
+            { icon: IoHeartOutline, title: "رضا العملاء", desc: "أولويتنا دائماً سعادتكم" },
+          ].map((item) => (
+            <div key={item.title} className="card-premium p-6 text-center">
+              <div className="w-12 h-12 rounded-xl bg-orange-50 flex items-center justify-center text-(--bg-color) mx-auto mb-4">
+                <item.icon size={24} />
               </div>
-              <div className="pt-4 ">
-                <p className=" font-semibold text-[28px] leading-[33.6px] tracking-[0%] align-middle text-[#202435]">
-                  Duis convallis luctus pretium.
-                </p>
-                <p className="font-semibold text-[28px] leading-[33.6px] tracking-[0%] align-middle text-[#202435]">
-                  Pellentesque habitant morbi
-                </p>
-              </div>
-              <div className=" gap-4 pt-5 pl-10">
-                <div>
-                  <p className="font-normal text-[14px]  tracking-[0%] align-middle text-[#202435] md:pr-14 ">
-                    Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed
-                    do eiusmodtempor incididunt ut labore et dolore magna
-                    aliqua. Quis ipsum suspendisseultrices gravida. Risus
-                    commodo viverra maecenas accumsan lacus velfacilisis.
-                  </p>
-                </div>
-                <div className="md:pt-1 pt-3">
-                  <p className=" font-normal  text-[14px] tracking-[-0.4px] align-middle text-[#202435] ">
-                    In fermentum mi ut sapien semper, a sagittis lorem
-                    vulputate. Integer gravida, dui eget aliquet tempus, turpis
-                    orci vehicula ipsum, eget porttitor sapien tortor at neque.
-                    Cras id pulvinar lacus, ac volutpat neque. Ut at magna id
-                    justo bibendum lobortis. Integer tortor nulla, ultricies et
-                    nisi sit amet, interdum dictum felis. In semper laoreet dui
-                    vitae pharetra. Etiam sit amet molestie nulla, eu efficitur
-                    orci. Praesent rutrum ante justo, eget malesuada ante ornare
-                    ac. Ut dignissim blandit urna, eget euismod leo rhoncus nec.
-                    Vestibulum ante ipsum primis in faucibus orci luctus et
-                    ultrices posuere cubilia curae; Quisque lobortis libero
-                    ante. Nullam in feugiat erat. Aenean sed justo dapibus,
-                    sodales nisi ut, fringilla lorem. Vestibulum in orci ac nisl
-                    condimentum fermentum at et sem. Curabitur fermentum dolor
-                    eu lacus consectetur varius.
-                  </p>
-                </div>
-              </div>
+              <h3 className="font-bold text-(--text-color) mb-2">{item.title}</h3>
+              <p className="text-sm text-(--text-muted)">{item.desc}</p>
             </div>
-            <div className="left-3.75">
-              <p className="font-normal text-[14px] leading-6 tracking-[0%] align-middle text-[#202435]">
-                In nec purus eget neque accumsan finibus. Duis condimentum elit
-                ut libero commodo iaculis. Donec augue diam, tristique et
-                ultricies nec, consectetur quis enim. Nullam id rutrum ex.
-                Aliquam a lectus id lacus rhoncus dapibus non ac justo. Vivamus
-                lacinia vestibulum metus in dapibus. Vestibulum sit amet
-                sollicitudin enim. Ut id interdum turpis. Curabitur porta auctor
-                quam, pretium facilisis nisl. Pellentesque efficitur elit ante,
-                vel vulputate tortor blandit nec.
-              </p>
-            </div>
-          </div>
+          ))}
+        </div>
+
+        <div className="relative rounded-2xl overflow-hidden h-48 md:h-64">
+          <img
+            loading="lazy"
+            src="/about.jpeg"
+            alt=""
+            className="w-full h-full object-cover"
+          />
+        </div>
+
+        <div className="text-center mt-12">
+          <Link href="/productDetails/all/all" className="btn-primary">
+            ابدأ التسوق الآن
+          </Link>
         </div>
       </div>
     </div>
   )
 }
+
 export default page

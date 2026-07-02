@@ -12,6 +12,10 @@ import { useParams } from "next/navigation";
 import Link from "next/link";
 import { FaListUl, FaTags } from "react-icons/fa";
 import Loading from "@/_component/loading/page";
+import ProductCard from "@/_component/ui/ProductCard";
+import EmptyState from "@/_component/ui/EmptyState";
+import { motion, AnimatePresence } from "framer-motion";
+import { IoGridOutline } from "react-icons/io5";
 
 function Page() {
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -22,14 +26,9 @@ function Page() {
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 10;
 
-  const { data: categories } = useSelector(
-    (state: RootState) => state.categories
-  );
+  const { data: categories } = useSelector((state: RootState) => state.categories);
   const { data: brands } = useSelector((state: RootState) => state.brands);
-
-  const { products, loading } = useSelector(
-    (state: RootState) => state.products
-  );
+  const { products, loading } = useSelector((state: RootState) => state.products);
   const params = useParams();
   const type = params.type as string;
   const id = params.id as string;
@@ -84,27 +83,37 @@ function Page() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }, [currentPage]);
 
-  const isLoading = loading;
+  const pageTitle = useMemo(() => {
+    if (type === "sales") return "العروض";
+    if (type === "all") return "جميع المنتجات";
+    if (type === "category") {
+      const cat = categories.find((c) => c.id.toString() === id);
+      return cat?.name ?? "القسم";
+    }
+    if (type === "brand") {
+      const brand = brands.find((b) => b.id.toString() === id);
+      return brand?.name ?? "الشركة";
+    }
+    return "المنتجات";
+  }, [type, id, categories, brands]);
 
-  if (isLoading) {
-    return (
-      <div className="flex justify-center items-center min-h-screen text-black">
-        <Loading />
-      </div>
-    );
+  if (loading) {
+    return <Loading />;
   }
 
   return (
-    <div className="pt-29">
-      <div className="fixed top-35 right-[-10] flex flex-col gap-3 z-50 ">
+    <div className="pt-20 md:pt-24 pb-16">
+      <div className="fixed top-28 md:top-32 left-4 flex flex-col gap-2 z-40">
         <button
           onClick={() => {
             setShowCategories(!showCategories);
             setShowBrands(false);
           }}
-          className="bg-(--bg-color) text-white p-3 rounded-l-full shadow-lg cursor-pointer"
+          className="w-11 h-11 bg-white border border-(--border) text-(--bg-color) rounded-xl shadow-md flex items-center justify-center hover:shadow-lg transition-shadow cursor-pointer"
+          aria-label="عرض الأقسام"
+          aria-expanded={showCategories}
         >
-          <FaListUl size={20} />
+          <FaListUl size={18} />
         </button>
 
         <button
@@ -112,229 +121,178 @@ function Page() {
             setShowBrands(!showBrands);
             setShowCategories(false);
           }}
-          className="bg-(--bg-color) text-white p-3 rounded-l-full shadow-lg cursor-pointer"
+          className="w-11 h-11 bg-white border border-(--border) text-(--bg-color) rounded-xl shadow-md flex items-center justify-center hover:shadow-lg transition-shadow cursor-pointer"
+          aria-label="عرض الشركات"
+          aria-expanded={showBrands}
         >
-          <FaTags size={20} />
+          <FaTags size={18} />
         </button>
       </div>
-      {showCategories && (
-        <div className="fixed inset-0 z-40 mt-31">
-          <div
-            className="absolute right-0 top-0 lg:h-78 h-[80%] w-64 bg-(--bg-color) border border-(--text-color) p-4 overflow-y-auto pt-5 overflow-scroll scroll-hidden"
-            data-aos="flip-right"
-          >
-            <ul className="flex flex-col gap-3 mr-9">
-            <h3 className="font-bold mb-1 text-(--text-color) text-xl">الاقسام</h3>
-              <li>
-                <Link
-                  href="/productDetails/all/all"
-                  onClick={() => setShowCategories(false)}
-                  className="text-(--main-color) hover:text-(--text-color) font-semibold text-96"
-                >
-                  الكل
-                </Link>
-              </li>
 
-              <li>
-                <Link
-                  href="/productDetails/sales/all"
-                  onClick={() => setShowCategories(false)}
-                  className="text-(--main-color) hover:text-(--text-color) font-semibold text-96"
-                >
-                  العروض
-                </Link>
-              </li>
-
-              {categories.map((category) => (
-                <li key={category.id}>
+      <AnimatePresence>
+        {showCategories && (
+          <>
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="fixed inset-0 bg-black/30 z-40"
+              onClick={() => setShowCategories(false)}
+            />
+            <motion.div
+              initial={{ x: "100%" }}
+              animate={{ x: 0 }}
+              exit={{ x: "100%" }}
+              transition={{ type: "spring", damping: 25 }}
+              className="fixed right-0 top-0 h-full w-[min(300px,85vw)] bg-white z-50 shadow-2xl overflow-y-auto pt-24 px-5 pb-8"
+            >
+              <h3 className="font-bold text-lg text-(--text-color) mb-4">الأقسام</h3>
+              <ul className="flex flex-col gap-1">
+                <li>
                   <Link
-                    href={`/productDetails/category/${category.id}`}
+                    href="/productDetails/all/all"
                     onClick={() => setShowCategories(false)}
-                    className="text-(--main-color) hover:text-(--text-color) font-semibold text-96"
+                    className="block px-4 py-2.5 rounded-lg text-sm font-medium text-(--text-color) hover:bg-orange-50 hover:text-(--bg-color) transition-colors"
                   >
-                    {category.name}
+                    الكل
                   </Link>
                 </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      )}
-      {/* Brands Panel - Mobile */}
-      {showBrands && (
-        <div className="fixed inset-0 z-40 mt-31">
-          <div
-            className="absolute right-0 top-0 lg:h-78 h-[80%] w-64 bg-(--bg-color) border border-(--text-color) p-4 overflow-y-auto pt-5 scroll-hidden "
-            data-aos="flip-right"
-          >
-
-            <ul className="flex flex-col gap-3 mr-9">
-            <h3 className="font-bold mb-1 text-xl text-(--text-color)">الشركات</h3>
-              {brands.map((brand) => (
-                <li key={brand.id}>
+                <li>
                   <Link
-                    href={`/productDetails/brand/${brand.id}`}
-                    onClick={() => setShowBrands(false)}
-                    className="text-(--main-color) hover:text-(--text-color) font-semibold text-96"
+                    href="/productDetails/sales/all"
+                    onClick={() => setShowCategories(false)}
+                    className="block px-4 py-2.5 rounded-lg text-sm font-medium text-(--text-color) hover:bg-orange-50 hover:text-(--bg-color) transition-colors"
                   >
-                    {brand.name}
+                    العروض
                   </Link>
                 </li>
+                {categories.map((category) => (
+                  <li key={category.id}>
+                    <Link
+                      href={`/productDetails/category/${category.id}`}
+                      onClick={() => setShowCategories(false)}
+                      className="block px-4 py-2.5 rounded-lg text-sm font-medium text-(--text-color) hover:bg-orange-50 hover:text-(--bg-color) transition-colors"
+                    >
+                      {category.name}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </motion.div>
+          </>
+        )}
+      </AnimatePresence>
+
+      <AnimatePresence>
+        {showBrands && (
+          <>
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="fixed inset-0 bg-black/30 z-40"
+              onClick={() => setShowBrands(false)}
+            />
+            <motion.div
+              initial={{ x: "100%" }}
+              animate={{ x: 0 }}
+              exit={{ x: "100%" }}
+              transition={{ type: "spring", damping: 25 }}
+              className="fixed right-0 top-0 h-full w-[min(300px,85vw)] bg-white z-50 shadow-2xl overflow-y-auto pt-24 px-5 pb-8"
+            >
+              <h3 className="font-bold text-lg text-(--text-color) mb-4">الشركات</h3>
+              <ul className="flex flex-col gap-1">
+                {brands.map((brand) => (
+                  <li key={brand.id}>
+                    <Link
+                      href={`/productDetails/brand/${brand.id}`}
+                      onClick={() => setShowBrands(false)}
+                      className="block px-4 py-2.5 rounded-lg text-sm font-medium text-(--text-color) hover:bg-orange-50 hover:text-(--bg-color) transition-colors"
+                    >
+                      {brand.name}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </motion.div>
+          </>
+        )}
+      </AnimatePresence>
+
+      <div className="container-premium">
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="mb-8"
+        >
+          <h1 className="text-2xl md:text-3xl font-bold text-(--text-color)">{pageTitle}</h1>
+          <p className="text-sm text-(--text-muted) mt-1">
+            {filteredProducts.length} منتج متاح
+          </p>
+        </motion.div>
+
+        {filteredProducts.length === 0 ? (
+          <EmptyState
+            icon={<IoGridOutline size={32} />}
+            title="لا توجد منتجات"
+            description="لم نجد منتجات في هذا القسم حالياً. جرّب تصفح أقسام أخرى."
+            actionLabel="تصفح جميع المنتجات"
+            actionHref="/productDetails/all/all"
+          />
+        ) : (
+          <>
+            <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 md:gap-5">
+              {paginatedProducts.map((item: product, i) => (
+                <ProductCard key={item.id} item={item} onClick={openModal} index={i} />
               ))}
-            </ul>
-          </div>
-        </div>
-      )}
-      {/* <div className="fixed right-0 bg-gray-100 mt-3 hidden md:block">
-        <ul className=" overflow-scroll pt-11 h-53 text-center scroll-hidden">
-          <h3 className="text-black bg-(--bg-color) w-45 font-bold fixed">
-            Categories
-          </h3>
-          <li className="pt-6">
-            {" "}
-            <Link
-              href="/productDetails/all/all"
-              className="px-3 py-2 text-sm uppercase transition text-(--text-color)"
-            >
-              all
-            </Link>
-          </li>
-          <li>
-            <Link
-              href="/productDetails/sales/all"
-              className="px-3 py-2 text-sm uppercase transition text-(--text-color)"
-            >
-              Sales
-            </Link>
-          </li>
-          {categories.map((category) => {
-            const isActive =
-              type === "category" && id === category.id.toString();
-            return (
-              <li key={category.id}>
-                <Link
-                  href={`/productDetails/category/${category.id.toString()}`}
-                  className={`px-3 py-2 text-sm uppercase transition ${
-                    isActive
-                      ? "font-bold text-(--bg-color)"
-                      : "text-(--text-color)"
-                  }`}
-                >
-                  {category.name}
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-        <div className="text-center">
-          <h3 className="text-black fixed bg-(--bg-color) w-45 font-bold">
-            Brands
-          </h3>
-        </div>
-        <ul className=" overflow-scroll h-45 text-center pt-5 scroll-hidden">
-          {brands.map((brand) => {
-            const isActive = type === "brand" && id === brand.id.toString();
-            return (
-              <li key={brand.id}>
-                <Link
-                  href={`/productDetails/brand/${brand.id.toString()}`}
-                  className={`px-3 py-2 text-sm uppercase transition ${
-                    isActive
-                      ? "font-bold text-(--bg-color)"
-                      : "text-(--text-color)"
-                  }`}
-                >
-                  {brand.name}
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-      </div> */}
-      {/* Products Display */}
-      <div className="row flex flex-col mt-10 mb-10 ">
-        <div className="p-5 max-w-full ml-auto mr-auto grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 ">
-          {paginatedProducts.map((item: product) => (
-            <div
-              key={item.id}
-              onClick={() => openModal(item)}
-              className="p-0 mb-2 flex flex-col justify-center rounded-lg border border-(--bg-color) shadow-lg hover:scale-95 transition-all duration-200 relative overflow-hidden w-full cursor-pointer px-3 "
-            >
-              {item.sale && (
-                <div className="absolute top-0 right-0 bg-red-600 text-white text-xs font-bold px-2 py-1 shadow-lg z-10">
-                 عرض
-                </div>
-              )}
-              <div className="pb-0">
-                <div className="aspect-square w-40 rounded-lg rounded-b-none mb-3 overflow-hidden flex items-center justify-center">
-                  <img
-                    src={item.image}
-                    alt={item.name}
-                    className="object-contain"
-                  />
-                </div>
-              </div>
-              <div className="px-5 pt-0">
-                <h3 className="text-[0.9rem] font-medium text-black h-10">
-                  {item.name}
-                </h3>
-                <span className="text-[13px] text-black">{item.price} </span>
-              </div>
-              <div className="flex justify-center items-center mb-2 mt-2 bottom-0 relative">
-                <button className="bg-(--bg-color) text-white py-1 text-center transition-all duration-200 rounded-3xl px-3 cursor-pointer">
-                  اضف الي السله
-                </button>
-              </div>
             </div>
-          ))}
-        </div>
-        {totalPages > 1 && (
-          <div className="flex justify-center items-center gap-2 mt-8">
-            {/* Prev */}
-            <button
-              disabled={currentPage === 1}
-              onClick={() => setCurrentPage((p) => p - 1)}
-              className="px-3 py-1 rounded border text-(--bg-color) cursor-pointer"
-            >
-              السابق
-            </button>
 
-            {/* Page Numbers */}
-            {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
-              <button
-                key={page}
-                onClick={() => setCurrentPage(page)}
-                className={`px-3 py-1 rounded border ${
-                  currentPage === page
-                    ? "bg-(--bg-color) text-white"
-                    : "bg-white text-(--bg-color) cursor-pointer"
-                }`}
+            {totalPages > 1 && (
+              <nav
+                className="flex justify-center items-center gap-2 mt-10 flex-wrap"
+                aria-label="التنقل بين الصفحات"
               >
-                {page}
-              </button>
-            ))}
+                <button
+                  disabled={currentPage === 1}
+                  onClick={() => setCurrentPage((p) => p - 1)}
+                  className="px-4 py-2 rounded-xl border border-(--border) text-sm font-medium text-(--text-color) hover:border-(--bg-color) disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                >
+                  السابق
+                </button>
 
-            {/* Next */}
-            <button
-              disabled={currentPage === totalPages}
-              onClick={() => setCurrentPage((p) => p + 1)}
-              className="px-3 py-1 rounded border disabled:opacity-40 text-(--bg-color) cursor-pointer"
-            >
-              التالي
-            </button>
-          </div>
+                {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
+                  <button
+                    key={page}
+                    onClick={() => setCurrentPage(page)}
+                    aria-current={currentPage === page ? "page" : undefined}
+                    className={`w-10 h-10 rounded-xl text-sm font-semibold transition-colors cursor-pointer ${
+                      currentPage === page
+                        ? "bg-(--bg-color) text-white shadow-md"
+                        : "border border-(--border) text-(--text-color) hover:border-(--bg-color)"
+                    }`}
+                  >
+                    {page}
+                  </button>
+                ))}
+
+                <button
+                  disabled={currentPage === totalPages}
+                  onClick={() => setCurrentPage((p) => p + 1)}
+                  className="px-4 py-2 rounded-xl border border-(--border) text-sm font-medium text-(--text-color) hover:border-(--bg-color) disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                >
+                  التالي
+                </button>
+              </nav>
+            )}
+          </>
         )}
       </div>
 
       {isModalOpen && (
-        <ProductPopp
-          isOpen={isModalOpen}
-          onClose={closeModal}
-          product={selectedProduct}
-        />
+        <ProductPopp isOpen={isModalOpen} onClose={closeModal} product={selectedProduct} />
       )}
     </div>
   );
 }
 
-export default Page; // Ensure the component is exported correctly
+export default Page;
