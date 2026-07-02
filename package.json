@@ -13,6 +13,7 @@
     "@reduxjs/toolkit": "^2.11.2",
     "@supabase/supabase-js": "^2.89.0",
     "aos": "^2.3.4",
+    "framer-motion": "^12.42.2",
     "next": "16.1.1",
     "react": "19.2.3",
     "react-dom": "19.2.3",

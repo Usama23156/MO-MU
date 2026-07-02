@@ -1,30 +1,29 @@
-import { Geist, Geist_Mono } from "next/font/google"
+import { Cairo } from "next/font/google"
 import "./globals.css"
 import Providers from "./providers"
 import Navbar from "@/_component/navbar/page"
 import Footer from "@/_component/footer/page"
 import { Suspense } from "react"
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
+const cairo = Cairo({
+  variable: "--font-cairo",
+  subsets: ["arabic", "latin"],
+  weight: ["400", "500", "600", "700", "800"],
 })
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-})
+export const metadata = {
+  title: "M&M - سوبر ماركت أونلاين",
+  description: "تسوق منتجات طازجة بأفضل الأسعار مع توصيل سريع",
+}
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html  lang="ar" dir="rtl">
-      <body className={`${geistSans.variable} ${geistMono.variable} min-h-screen flex flex-col` }>
+    <html lang="ar" dir="rtl">
+      <body className={`${cairo.variable} min-h-screen flex flex-col antialiased`}>
         <Providers>
           <Suspense fallback={null}>
             <Navbar />
-            <main className="flex-1">
-            {children}
-            </main>
+            <main className="flex-1">{children}</main>
             <Footer />
           </Suspense>
         </Providers>

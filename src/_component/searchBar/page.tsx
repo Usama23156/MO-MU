@@ -1,80 +1,77 @@
 "use client";
-import React, { useEffect, useState } from "react";
+
+import React, { useState } from "react";
 import { FaSearch } from "react-icons/fa";
+import { motion, AnimatePresence } from "framer-motion";
+import EmptyState from "@/_component/ui/EmptyState";
+import { IoSearchOutline } from "react-icons/io5";
 
+interface SearchBarProps {
+  isScrolled?: boolean;
+}
 
-function page() {
-  const [searchQuery, setSearchQuery] = useState(""); // القيمة اللي بيكتبها المستخدم
-  const [searchResults, setSearchResults] = useState([]); // النتائج اللي هتظهر
-  const [scrollPosition, setscrollPosition] = useState(0);
-  const [isVisible, setisVisible] = useState(true);
+function page({ isScrolled = false }: SearchBarProps) {
+  const [searchQuery, setSearchQuery] = useState("");
+  const [searchResults] = useState([]);
   const [showSearch, setShowSearch] = useState(false);
 
-
-  useEffect(() => {
-    const handelScroll = () => {
-      const currentScrollState = window.scrollY;
-      if (currentScrollState > scrollPosition && currentScrollState > 50) {
-        setisVisible(false);
-      } else {
-        setisVisible(true);
-      }
-      setscrollPosition(currentScrollState);
-    };
-    window.addEventListener("scroll", handelScroll);
-    return () => {
-      window.removeEventListener("scroll", handelScroll);
-    };
-  }, [scrollPosition]);
-
   return (
-  <div className="md:pl-20">
-
-    {/* 🔍 Search Icon - Mobile */}
-    <div className="md:hidden flex justify-end">
+    <div className="relative">
       <button
         onClick={() => setShowSearch(!showSearch)}
-        className={`cursor-pointer ${
-              scrollPosition > 50 ? "text-(--main-color)" : "text-(--bg-color)"
-            }`}
+        className="md:hidden w-10 h-10 flex items-center justify-center rounded-xl text-(--bg-color) hover:bg-orange-50 transition-colors cursor-pointer"
+        aria-label="البحث"
+        aria-expanded={showSearch}
       >
-        <FaSearch size={20} />
+        <FaSearch size={18} />
       </button>
-    </div>
 
-    {/* 🔎 Search Input */}
-    <div
-      className={`md:relative absolute left-20 md:right-0 lg:w-70 w-40  border border-(--text-color) shadow-lg rounded z-10 text-center ${
-        showSearch ? "block " : "hidden"
-      } md:block`}
-    >
-      <input
-        type="text"
-        value={searchQuery}
-        onChange={(e) => setSearchQuery(e.target.value)}
-        placeholder="ابحث عن المنتج ..."
-        className={`w-full py-1 rounded border border-(--bg-color) bg-white focus:outline-none text-(--text-color) px-3 ${
-          scrollPosition > 50 ? "border-(--main-color)" : ""
-        }`}
-      />
+      <div
+        className={`${
+          showSearch
+            ? "fixed inset-x-4 top-20 z-50 md:static md:inset-auto"
+            : "hidden md:block"
+        } md:relative md:w-56 lg:w-72`}
+      >
+        <div className="relative">
+          <FaSearch
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-(--text-muted) pointer-events-none"
+            size={14}
+            aria-hidden
+          />
+          <input
+            type="search"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="ابحث عن منتج..."
+            className="input-premium pr-10 py-2 text-sm w-full shadow-sm"
+            aria-label="البحث عن منتج"
+          />
+        </div>
 
-      {/* Results */}
-      {searchQuery && searchResults.length > 0 && (
-        <ul className="absolute top-full left-0 w-full bg-white border border-gray-300 rounded mt-1 z-50 max-h-60 overflow-y-auto">
-          {searchResults.map((item, index) => (
-            <li
-              key={index}
-              className="px-3 py-2 hover:bg-gray-100 cursor-pointer"
+        <AnimatePresence>
+          {searchQuery && searchResults.length === 0 && (
+            <motion.div
+              initial={{ opacity: 0, y: -8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              className="absolute top-full left-0 right-0 mt-2 bg-white border border-(--border) rounded-xl shadow-lg z-50 overflow-hidden"
             >
-              {/* item.name */}
-            </li>
-          ))}
-        </ul>
-      )}
+              <div className="py-6 px-4">
+                <EmptyState
+                  icon={<IoSearchOutline size={32} />}
+                  title="لا توجد نتائج"
+                  description={`لم نجد منتجات تطابق "${searchQuery}". جرّب كلمات بحث مختلفة.`}
+                  actionLabel="تصفح المنتجات"
+                  actionHref="/productDetails/all/all"
+                />
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
     </div>
-  </div>
-);
-
+  );
 }
 
 export default page;
